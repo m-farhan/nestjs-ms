@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Body } from '@nestjs/common';
-import { AuthServiceService } from './auth-service.service';
+import { Controller, Get, Post, Body } from "@nestjs/common";
+import { AuthServiceService } from "./auth-service.service";
 
 @Controller()
 export class AuthServiceController {
@@ -9,7 +9,7 @@ export class AuthServiceController {
   getHello(): string {
     return this.authServiceService.getHello();
   }
-  @Post('register')
+  @Post("register")
   register(@Body() body: { email: string }) {
     return this.authServiceService.simulateUserRegistration(body.email);
   }
