@@ -1,1 +1,2 @@
-export * from './users.interface';
+export * from './user.interface';
+export * from './response.interface';

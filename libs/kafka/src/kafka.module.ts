@@ -1,12 +1,12 @@
-import { DynamicModule, Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { DynamicModule, Module } from "@nestjs/common";
+import { ClientsModule, Transport } from "@nestjs/microservices";
 import {
   KAFKA_BROKER,
   KAFKA_CLIENT_ID,
   KAFKA_CONSUMER_GROUP,
-} from './constants/kafka.constants';
+} from "./constants/kafka.constants";
 
-export const KAFKA_SERVICE = 'KAFKA_SERVICE';
+export const KAFKA_SERVICE = "KAFKA_SERVICE";
 
 @Module({})
 export class KafkaModule {
