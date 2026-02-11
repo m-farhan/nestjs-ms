@@ -178,6 +178,7 @@ let AuthServiceService = class AuthServiceService {
         return "Hello World!";
     }
     async register(email, password, name) {
+        console.log(email, password, name);
         const exitingUser = await this.prisma.users.findMany({
             where: {
                 email,

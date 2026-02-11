@@ -18,30 +18,57 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a;
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppController = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const app_service_1 = __webpack_require__(/*! ./app.service */ "./apps/api-gateway/src/app.service.ts");
+const http_clients_consts_1 = __webpack_require__(/*! ./http-clients/http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
+const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
+const rxjs_1 = __webpack_require__(/*! rxjs */ "rxjs");
 let AppController = class AppController {
-    appService;
-    constructor(appService) {
-        this.appService = appService;
+    usersHttp;
+    constructor(usersHttp) {
+        this.usersHttp = usersHttp;
     }
-    getHello() {
-        return this.appService.getHello();
+    async proxy(req) {
+        const url = req.url.replace("/auth", "");
+        console.log(req.method);
+        console.log(url);
+        try {
+            const { data } = await (0, rxjs_1.firstValueFrom)(this.usersHttp.request({
+                method: req.method,
+                url,
+                data: req.body,
+            }));
+            return data;
+        }
+        catch (err) {
+            const error = err;
+            if (error.response) {
+                throw new common_1.HttpException(error.response.data, error.response.status);
+            }
+            if (error.request) {
+                throw new common_1.HttpException({ message: "Upstream service unavailable" }, common_1.HttpStatus.BAD_GATEWAY);
+            }
+            throw new common_1.HttpException({ message: "Proxy error" }, common_1.HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 };
 exports.AppController = AppController;
 __decorate([
-    (0, common_1.Get)("useiii"),
+    (0, common_1.All)("*"),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", String)
-], AppController.prototype, "getHello", null);
+    __metadata("design:paramtypes", [typeof (_b = typeof Request !== "undefined" && Request) === "function" ? _b : Object]),
+    __metadata("design:returntype", Promise)
+], AppController.prototype, "proxy", null);
 exports.AppController = AppController = __decorate([
-    (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof app_service_1.AppService !== "undefined" && app_service_1.AppService) === "function" ? _a : Object])
+    (0, common_1.Controller)("auth"),
+    __param(0, (0, common_1.Inject)(http_clients_consts_1.AUTH_HTTP)),
+    __metadata("design:paramtypes", [typeof (_a = typeof axios_1.HttpService !== "undefined" && axios_1.HttpService) === "function" ? _a : Object])
 ], AppController);
 
 
@@ -65,12 +92,13 @@ exports.AppModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const app_controller_1 = __webpack_require__(/*! ./app.controller */ "./apps/api-gateway/src/app.controller.ts");
 const app_service_1 = __webpack_require__(/*! ./app.service */ "./apps/api-gateway/src/app.service.ts");
+const http_clients_module_1 = __webpack_require__(/*! ./http-clients/http-clients.module */ "./apps/api-gateway/src/http-clients/http-clients.module.ts");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [],
+        imports: [http_clients_module_1.HttpClientsModule],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
     })
@@ -92,27 +120,58 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppService = void 0;
-const common_1 = __webpack_require__(/*! @app/common */ "./libs/common/src/index.ts");
-const common_2 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const http_clients_consts_1 = __webpack_require__(/*! ./http-clients/http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
+const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
+const rxjs_1 = __webpack_require__(/*! rxjs */ "rxjs");
 let AppService = class AppService {
-    getHello() {
-        return `Hello World! From ${common_1.SERVICES.API_GATEWAY}`;
+    usersHttp;
+    constructor(usersHttp) {
+        this.usersHttp = usersHttp;
+    }
+    async register(user) {
+        const { data } = await (0, rxjs_1.firstValueFrom)(this.usersHttp.post(`/register`, user));
+        return data;
     }
 };
 exports.AppService = AppService;
 exports.AppService = AppService = __decorate([
-    (0, common_2.Injectable)()
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(http_clients_consts_1.AUTH_HTTP)),
+    __metadata("design:paramtypes", [typeof (_a = typeof axios_1.HttpService !== "undefined" && axios_1.HttpService) === "function" ? _a : Object])
 ], AppService);
 
 
 /***/ },
 
-/***/ "./libs/common/src/common.module.ts"
-/*!******************************************!*\
-  !*** ./libs/common/src/common.module.ts ***!
-  \******************************************/
+/***/ "./apps/api-gateway/src/http-clients/http-clients.consts.ts"
+/*!******************************************************************!*\
+  !*** ./apps/api-gateway/src/http-clients/http-clients.consts.ts ***!
+  \******************************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.PAYMENTS_HTTP = exports.AUTH_HTTP = void 0;
+exports.AUTH_HTTP = "AUTH_HTTP";
+exports.PAYMENTS_HTTP = "PAYMENTS_HTTP";
+
+
+/***/ },
+
+/***/ "./apps/api-gateway/src/http-clients/http-clients.module.ts"
+/*!******************************************************************!*\
+  !*** ./apps/api-gateway/src/http-clients/http-clients.module.ts ***!
+  \******************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -123,172 +182,68 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.CommonModule = void 0;
+exports.HttpClientsModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const common_service_1 = __webpack_require__(/*! ./common.service */ "./libs/common/src/common.service.ts");
-let CommonModule = class CommonModule {
+const http_clients_provider_1 = __webpack_require__(/*! ./http-clients.provider */ "./apps/api-gateway/src/http-clients/http-clients.provider.ts");
+let HttpClientsModule = class HttpClientsModule {
 };
-exports.CommonModule = CommonModule;
-exports.CommonModule = CommonModule = __decorate([
+exports.HttpClientsModule = HttpClientsModule;
+exports.HttpClientsModule = HttpClientsModule = __decorate([
     (0, common_1.Module)({
-        providers: [common_service_1.CommonService],
-        exports: [common_service_1.CommonService],
+        providers: [...http_clients_provider_1.httpProviders],
+        exports: [...http_clients_provider_1.httpProviders],
     })
-], CommonModule);
+], HttpClientsModule);
 
 
 /***/ },
 
-/***/ "./libs/common/src/common.service.ts"
-/*!*******************************************!*\
-  !*** ./libs/common/src/common.service.ts ***!
-  \*******************************************/
+/***/ "./apps/api-gateway/src/http-clients/http-clients.provider.ts"
+/*!********************************************************************!*\
+  !*** ./apps/api-gateway/src/http-clients/http-clients.provider.ts ***!
+  \********************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
-var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.CommonService = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-let CommonService = class CommonService {
-};
-exports.CommonService = CommonService;
-exports.CommonService = CommonService = __decorate([
-    (0, common_1.Injectable)()
-], CommonService);
+exports.httpProviders = void 0;
+const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
+const axios_2 = __importDefault(__webpack_require__(/*! axios */ "axios"));
+const http_clients_consts_1 = __webpack_require__(/*! ./http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
+exports.httpProviders = [
+    {
+        provide: http_clients_consts_1.AUTH_HTTP,
+        useFactory: () => {
+            return new axios_1.HttpService(axios_2.default.create({
+                baseURL: "http://localhost:3001",
+                timeout: 5000,
+            }));
+        },
+    },
+    {
+        provide: http_clients_consts_1.PAYMENTS_HTTP,
+        useFactory: () => {
+            return new axios_1.HttpService(axios_2.default.create({
+                baseURL: "https://api.payments.com",
+                timeout: 8000,
+            }));
+        },
+    },
+];
 
 
 /***/ },
 
-/***/ "./libs/common/src/constants/index.ts"
-/*!********************************************!*\
-  !*** ./libs/common/src/constants/index.ts ***!
-  \********************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+/***/ "@nestjs/axios"
+/*!********************************!*\
+  !*** external "@nestjs/axios" ***!
+  \********************************/
+(module) {
 
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __exportStar = (this && this.__exportStar) || function(m, exports) {
-    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__webpack_require__(/*! ./services.constants */ "./libs/common/src/constants/services.constants.ts"), exports);
-
-
-/***/ },
-
-/***/ "./libs/common/src/constants/services.constants.ts"
-/*!*********************************************************!*\
-  !*** ./libs/common/src/constants/services.constants.ts ***!
-  \*********************************************************/
-(__unused_webpack_module, exports) {
-
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SERVICES_PORTS = exports.SERVICES = void 0;
-exports.SERVICES = {
-    API_GATEWAY: 'api-gateway',
-    AUTH_SERVICE: 'auth-service',
-    USERS_SERVICE: 'users-service',
-    TICKETS_SERVICE: 'tickets-service',
-    EVENTS_SERVICE: 'events-service',
-    NOTIFICATIONS_SERVICE: 'notifications-service',
-    PAYMENTS_SERVICE: 'payments-service',
-};
-exports.SERVICES_PORTS = {
-    API_GATEWAY: 3000,
-    AUTH_SERVICE: 3001,
-    USERS_SERVICE: 3002,
-    TICKETS_SERVICE: 3003,
-    EVENTS_SERVICE: 3004,
-    NOTIFICATIONS_SERVICE: 3005,
-    PAYMENTS_SERVICE: 3006,
-};
-
-
-/***/ },
-
-/***/ "./libs/common/src/index.ts"
-/*!**********************************!*\
-  !*** ./libs/common/src/index.ts ***!
-  \**********************************/
-(__unused_webpack_module, exports, __webpack_require__) {
-
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __exportStar = (this && this.__exportStar) || function(m, exports) {
-    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__webpack_require__(/*! ./common.module */ "./libs/common/src/common.module.ts"), exports);
-__exportStar(__webpack_require__(/*! ./common.service */ "./libs/common/src/common.service.ts"), exports);
-__exportStar(__webpack_require__(/*! ./constants */ "./libs/common/src/constants/index.ts"), exports);
-__exportStar(__webpack_require__(/*! ./interfaces */ "./libs/common/src/interfaces/index.ts"), exports);
-
-
-/***/ },
-
-/***/ "./libs/common/src/interfaces/index.ts"
-/*!*********************************************!*\
-  !*** ./libs/common/src/interfaces/index.ts ***!
-  \*********************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
-
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __exportStar = (this && this.__exportStar) || function(m, exports) {
-    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-__exportStar(__webpack_require__(/*! ./users.interface */ "./libs/common/src/interfaces/users.interface.ts"), exports);
-
-
-/***/ },
-
-/***/ "./libs/common/src/interfaces/users.interface.ts"
-/*!*******************************************************!*\
-  !*** ./libs/common/src/interfaces/users.interface.ts ***!
-  \*******************************************************/
-(__unused_webpack_module, exports) {
-
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-
+module.exports = require("@nestjs/axios");
 
 /***/ },
 
@@ -309,6 +264,26 @@ module.exports = require("@nestjs/common");
 (module) {
 
 module.exports = require("@nestjs/core");
+
+/***/ },
+
+/***/ "axios"
+/*!************************!*\
+  !*** external "axios" ***!
+  \************************/
+(module) {
+
+module.exports = require("axios");
+
+/***/ },
+
+/***/ "rxjs"
+/*!***********************!*\
+  !*** external "rxjs" ***!
+  \***********************/
+(module) {
+
+module.exports = require("rxjs");
 
 /***/ }
 

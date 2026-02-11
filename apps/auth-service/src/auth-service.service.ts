@@ -29,6 +29,7 @@ export class AuthServiceService implements OnModuleInit {
   }
 
   async register(email: string, password: string, name: string) {
+    console.log(email, password, name);
     // check if user exists
     const exitingUser = await this.prisma.users.findMany({
       where: {
