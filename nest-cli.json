@@ -46,6 +46,15 @@
         "tsConfigPath": "apps/event-service/tsconfig.app.json"
       }
     },
+    "hotel-service": {
+      "type": "application",
+      "root": "apps/hotel-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/hotel-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/hotel-service/tsconfig.app.json"
+      }
+    },
     "kafka": {
       "type": "library",
       "root": "libs/kafka",
