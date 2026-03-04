@@ -107,7 +107,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - AUTH_SERVICE_URL=http://auth-service:3001
+      - AUTH_SERVICE_URL=http://api-gateway-auth-service:3001
       - EVENTS_SERVICE_URL=http://events-service:3002
       - TICKETS_SERVICE_URL=http://tickets-service:3003
       - JWT_SECRET=your_jwt_secret_key
@@ -135,7 +135,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - DATABASE_URL=postgres://api-gateway:apigateway_password@postgres:5432/api-gateway
+      - DATABASE_URL=postgresql://api-gateway:eventflow_password@api-gateway-postgres:5432/api-gateway?schema=public
       - KAFKA_BROKER=kafka:29092
       - JWT_SECRET=your_jwt_secret_key
     depends_on:

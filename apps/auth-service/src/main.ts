@@ -5,7 +5,6 @@ import { ValidationPipe } from "@nestjs/common";
 
 async function bootstrap() {
   const app = await NestFactory.create(AuthServiceModule);
-
   //Enable validation
   app.useGlobalPipes(
     new ValidationPipe({
@@ -15,7 +14,7 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(SERVICES_PORTS.AUTH_SERVICE);
+  await app.listen(3001);
   console.log(`Auth Service is running on port ${SERVICES_PORTS.AUTH_SERVICE}`);
 }
 bootstrap();

@@ -2,10 +2,12 @@ import {
   All,
   Body,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
   Inject,
   Post,
+  Query,
   Req,
 } from "@nestjs/common";
 import { AppService } from "./app.service";
@@ -22,7 +24,9 @@ export class AppController {
   // async register(@Body() dto: any): Promise<any> {
   //   return await this.appService.register(dto);
   // }
-
+  @Get("/hello") hello(@Query("user") a: string) {
+    return a;
+  }
   @All("*")
   async proxy(@Req() req: Request) {
     const url: string = req.url.replace("/auth", "");
