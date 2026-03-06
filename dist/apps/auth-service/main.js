@@ -21,12 +21,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b;
+var _a, _b, _c;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AuthServiceController = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const auth_service_service_1 = __webpack_require__(/*! ./auth-service.service */ "./apps/auth-service/src/auth-service.service.ts");
 const common_2 = __webpack_require__(/*! @app/common */ "./libs/common/src/index.ts");
+const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestjs/microservices");
+const kafka_1 = __webpack_require__(/*! @app/kafka */ "./libs/kafka/src/index.ts");
 let AuthServiceController = class AuthServiceController {
     authServiceService;
     constructor(authServiceService) {
@@ -34,6 +36,12 @@ let AuthServiceController = class AuthServiceController {
     }
     register(dto) {
         return this.authServiceService.register(dto.email, dto.password, dto.name);
+    }
+    handleEvent(message, context) {
+        console.log(`Received message: ${JSON.stringify(message)}`);
+        const originalMessage = context.getMessage();
+        console.log(`Message key: ${originalMessage?.key?.toString()}`);
+        console.log(`Message headers: ${JSON.stringify(originalMessage.headers)}`);
     }
 };
 exports.AuthServiceController = AuthServiceController;
@@ -44,6 +52,14 @@ __decorate([
     __metadata("design:paramtypes", [typeof (_b = typeof common_2.RegisterDto !== "undefined" && common_2.RegisterDto) === "function" ? _b : Object]),
     __metadata("design:returntype", void 0)
 ], AuthServiceController.prototype, "register", null);
+__decorate([
+    (0, microservices_1.EventPattern)(kafka_1.KAFKA_TOPICS.USER_REGISTERED),
+    __param(0, (0, microservices_1.Payload)()),
+    __param(1, (0, microservices_1.Ctx)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, typeof (_c = typeof microservices_1.KafkaContext !== "undefined" && microservices_1.KafkaContext) === "function" ? _c : Object]),
+    __metadata("design:returntype", void 0)
+], AuthServiceController.prototype, "handleEvent", null);
 exports.AuthServiceController = AuthServiceController = __decorate([
     (0, common_1.Controller)(),
     __metadata("design:paramtypes", [typeof (_a = typeof auth_service_service_1.AuthServiceService !== "undefined" && auth_service_service_1.AuthServiceService) === "function" ? _a : Object])
@@ -163,16 +179,16 @@ const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestj
 const bcrypt = __importStar(__webpack_require__(/*! bcrypt */ "bcrypt"));
 const prisma_service_1 = __webpack_require__(/*! ./prisma.service */ "./apps/auth-service/src/prisma.service.ts");
 let AuthServiceService = class AuthServiceService {
-    kafkClient;
+    kafkaClient;
     prisma;
     jwtService;
-    constructor(kafkClient, prisma, jwtService) {
-        this.kafkClient = kafkClient;
+    constructor(kafkaClient, prisma, jwtService) {
+        this.kafkaClient = kafkaClient;
         this.prisma = prisma;
         this.jwtService = jwtService;
     }
     async onModuleInit() {
-        await this.kafkClient.connect();
+        await this.kafkaClient.connect();
     }
     getHello() {
         return "Hello World!";
@@ -187,7 +203,7 @@ let AuthServiceService = class AuthServiceService {
         if (exitingUser.length > 0) {
             throw new common_1.ConflictException("User already exists");
         }
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = (await bcrypt.hash(password, 10));
         const user = await this.prisma.users.create({
             data: {
                 email,
@@ -195,7 +211,7 @@ let AuthServiceService = class AuthServiceService {
                 password: hashedPassword,
             },
         });
-        this.kafkClient.emit(kafka_1.KAFKA_TOPICS.USER_REGISTERED, {
+        this.kafkaClient.emit(kafka_1.KAFKA_TOPICS.USER_REGISTERED, {
             userId: user.id,
             email: user.email,
             name: user.name,
@@ -283,6 +299,7 @@ let PrismaService = class PrismaService extends client_1.PrismaClient {
     configService;
     constructor(configService) {
         const connectionString = configService.get("DATABASE_URL");
+        console.log("DATABASE_URL:", connectionString);
         const adapter = new adapter_pg_1.PrismaPg({
             connectionString,
         });
@@ -346,7 +363,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Prisma = exports.PrismaClient = exports.$Enums = void 0;
 const path = __importStar(__webpack_require__(/*! node:path */ "node:path"));
 const node_url_1 = __webpack_require__(/*! node:url */ "node:url");
-globalThis['__dirname'] = path.dirname((0, node_url_1.fileURLToPath)("file:///Users/farhan/Documents/micharity/practice/Untitled/nestjs-ms/apps/auth-service/src/prisma/generated/prisma/client.ts"));
+globalThis['__dirname'] = path.dirname((0, node_url_1.fileURLToPath)("file:///Users/farhan/Documents/MSLesson/nestjs-ms/apps/auth-service/src/prisma/generated/prisma/client.ts"));
 const $Class = __importStar(__webpack_require__(/*! ./internal/class.ts */ "./apps/auth-service/src/prisma/generated/prisma/internal/class.ts"));
 const Prisma = __importStar(__webpack_require__(/*! ./internal/prismaNamespace.ts */ "./apps/auth-service/src/prisma/generated/prisma/internal/prismaNamespace.ts"));
 exports.Prisma = Prisma;
@@ -1301,16 +1318,16 @@ __exportStar(__webpack_require__(/*! ./kafka.constants */ "./libs/kafka/src/cons
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.KAFKA_TOPICS = exports.KAFKA_CONSUMER_GROUP = exports.KAFKA_CLIENT_ID = exports.KAFKA_BROKER = void 0;
-exports.KAFKA_BROKER = process.env.KAFKA_BROKER ?? 'localhost:9093';
-exports.KAFKA_CLIENT_ID = 'events-kafka-client-id';
-exports.KAFKA_CONSUMER_GROUP = 'events-kafka-consumer';
+exports.KAFKA_BROKER = "pkc-56d1g.eastus.azure.confluent.cloud:9092";
+exports.KAFKA_CLIENT_ID = "events-kafka-client-id";
+exports.KAFKA_CONSUMER_GROUP = "events-kafka-consumer";
 exports.KAFKA_TOPICS = {
-    USER_REGISTERED: 'user.registered',
-    USER_LOGIN: 'user.login',
-    PASSWORD_RESET_REQUESTED: 'user.password-reset-requested',
-    EVENT_CREATED: 'event.created',
-    EVENT_UPDATED: 'event.updated',
-    EVENT_CANCELED: 'event.canceled',
+    USER_REGISTERED: "user.registered",
+    USER_LOGIN: "user.login",
+    PASSWORD_RESET_REQUESTED: "user.password-reset-requested",
+    EVENT_CREATED: "event.created",
+    EVENT_UPDATED: "event.updated",
+    EVENT_CANCELED: "event.canceled",
 };
 
 
@@ -1378,6 +1395,12 @@ let KafkaModule = KafkaModule_1 = class KafkaModule {
                             client: {
                                 clientId: kafka_constants_1.KAFKA_CLIENT_ID,
                                 brokers: [kafka_constants_1.KAFKA_BROKER],
+                                ssl: true,
+                                sasl: {
+                                    mechanism: "plain",
+                                    username: "JIKX24EPR43DNWR2",
+                                    password: "cfltuDsOtmNNnRvNTF+ZFsghMFT+7e/zDEz+XRsdfV75OTNFWotLFzfwsIpVaUjQ",
+                                },
                             },
                             consumer: {
                                 groupId: consumerGroup ?? kafka_constants_1.KAFKA_CONSUMER_GROUP,

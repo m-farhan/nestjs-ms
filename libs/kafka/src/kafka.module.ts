@@ -22,6 +22,14 @@ export class KafkaModule {
               client: {
                 clientId: KAFKA_CLIENT_ID,
                 brokers: [KAFKA_BROKER],
+                ssl: true, // Required for Confluent Cloud
+                sasl: {
+                  // Required for Confluent Cloud
+                  mechanism: "plain",
+                  username: "JIKX24EPR43DNWR2",
+                  password:
+                    "cfltuDsOtmNNnRvNTF+ZFsghMFT+7e/zDEz+XRsdfV75OTNFWotLFzfwsIpVaUjQ",
+                },
               },
               consumer: {
                 groupId: consumerGroup ?? KAFKA_CONSUMER_GROUP,

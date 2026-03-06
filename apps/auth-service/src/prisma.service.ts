@@ -7,6 +7,7 @@ import { ConfigService } from "@nestjs/config";
 export class PrismaService extends PrismaClient {
   constructor(private readonly configService: ConfigService) {
     const connectionString = configService.get<string>("DATABASE_URL"); //
+    console.log("DATABASE_URL:", connectionString); // Log the connection string to verify it's being read correctly
     const adapter = new PrismaPg({
       connectionString,
     });

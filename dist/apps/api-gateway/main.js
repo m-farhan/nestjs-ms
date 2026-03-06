@@ -33,6 +33,9 @@ let AppController = class AppController {
     constructor(usersHttp) {
         this.usersHttp = usersHttp;
     }
+    hello(a) {
+        return a;
+    }
     async proxy(req) {
         const url = req.url.replace("/auth", "");
         console.log(req.method);
@@ -58,6 +61,13 @@ let AppController = class AppController {
     }
 };
 exports.AppController = AppController;
+__decorate([
+    (0, common_1.Get)("/hello"),
+    __param(0, (0, common_1.Query)("user")),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], AppController.prototype, "hello", null);
 __decorate([
     (0, common_1.All)("*"),
     __param(0, (0, common_1.Req)()),

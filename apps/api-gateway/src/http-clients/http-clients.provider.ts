@@ -8,7 +8,7 @@ export const httpProviders = [
     useFactory: () => {
       return new HttpService(
         axios.create({
-          baseURL: "http://localhost:3003",
+          baseURL: "http://localhost:3001",
           timeout: 5000,
         }),
       );

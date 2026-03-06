@@ -14,14 +14,14 @@ import { PrismaService } from "./prisma.service";
 @Injectable()
 export class AuthServiceService implements OnModuleInit {
   constructor(
-    @Inject(KAFKA_SERVICE) private readonly kafkClient: ClientKafka,
+    @Inject(KAFKA_SERVICE) private readonly kafkaClient: ClientKafka,
     private prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
 
   async onModuleInit() {
     // connect to kafka when module initializes
-    await this.kafkClient.connect();
+    await this.kafkaClient.connect();
   }
 
   getHello(): string {
@@ -41,8 +41,8 @@ export class AuthServiceService implements OnModuleInit {
       throw new ConflictException("User already exists");
     }
 
-    // // Hash password
-    const hashedPassword: string = await bcrypt.hash(password, 10);
+    // Hash password
+    const hashedPassword: string = (await bcrypt.hash(password, 10)) as string;
 
     // create user
     const user = await this.prisma.users.create({
@@ -54,7 +54,7 @@ export class AuthServiceService implements OnModuleInit {
     });
 
     // // send user registered event
-    this.kafkClient.emit(KAFKA_TOPICS.USER_REGISTERED, {
+    this.kafkaClient.emit(KAFKA_TOPICS.USER_REGISTERED, {
       userId: user.id,
       email: user.email,
       name: user.name,
@@ -77,7 +77,7 @@ export class AuthServiceService implements OnModuleInit {
 
   //   const token = this.jwtService.sign({ sub: user.id, email: user.email });
 
-  //   this.kafkClient.emit(KAFKA_TOPICS.USER_LOGIN, {
+  //   this.kafkaClient.emit(KAFKA_TOPICS.USER_LOGIN, {
   //     userId: user.id,
   //     timestamp: new Date().toISOString(),
   //   });

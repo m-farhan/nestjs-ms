@@ -135,7 +135,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - DATABASE_URL=postgresql://api-gateway:eventflow_password@api-gateway-postgres:5432/api-gateway?schema=public
+      - DATABASE_URL=postgresql://authplay:defioh12A!@auth-play.postgres.database.azure.com:5432/postgres?schema=public
       - KAFKA_BROKER=kafka:29092
       - JWT_SECRET=your_jwt_secret_key
     depends_on:
