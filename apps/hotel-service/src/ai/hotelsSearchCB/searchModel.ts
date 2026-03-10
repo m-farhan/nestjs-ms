@@ -1,10 +1,12 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { searchHotels } from "./searchTool";
 
-const model = new ChatOpenAI({
+const baseModel = new ChatOpenAI({
   model: "gpt-4o-mini",
   temperature: 0.3,
-  apiKey: "",
-}).bindTools([searchHotels]);
+});
 
+const model = baseModel.bindTools([searchHotels]);
+
+export { baseModel };
 export default model;

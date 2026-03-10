@@ -5,6 +5,7 @@ import {
   Get,
   Post,
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import {
   AIMessage,
   BaseMessage,
@@ -17,6 +18,10 @@ import { hotelAgentGraph } from "./ai/hotelsSearchCB/searchWorkflow";
 import { Hotel } from "./util/x";
 
 type ChatRole = "user" | "assistant" | "system";
+interface AssistantPayload {
+  message: string;
+  hotels: Hotel[];
+}
 
 interface ChatMessageInput {
   role: ChatRole;
@@ -27,6 +32,7 @@ interface SearchRequestBody {
   sessionId?: string;
   message?: string;
   messages?: ChatMessageInput[];
+  useClientHistory?: boolean;
 }
 @Controller()
 export class HotelServiceController {
@@ -39,7 +45,7 @@ export class HotelServiceController {
 
   @Post("search")
   async search(@Body() body: SearchRequestBody) {
-    const sessionId = body.sessionId?.trim() || "default";
+    const sessionId = body.sessionId?.trim() || randomUUID();
     const messages = this.buildConversation(body);
     if (messages.length === 0) {
       throw new BadRequestException(
@@ -52,11 +58,14 @@ export class HotelServiceController {
       { configurable: { thread_id: sessionId } },
     );
     const finalMessage = result.messages[result.messages.length - 1];
+    const finalText = this.messageToText(finalMessage);
+    const formatted = this.parseAssistantPayload(finalText);
 
     return {
       sessionId,
-      message: this.messageToText(finalMessage),
-      hotels: this.extractHotels(result.messages),
+      message: formatted?.message ?? finalText,
+      hotels: formatted?.hotels ?? [],
+      formatted: formatted ?? null,
       messages: result.messages
         .filter((m): m is BaseMessage => m instanceof BaseMessage)
         .map((m) => this.serializeMessage(m)),
@@ -64,6 +73,15 @@ export class HotelServiceController {
   }
 
   private buildConversation(body: SearchRequestBody): BaseMessage[] {
+    if (body.message && body.message.trim().length > 0) {
+      // Default mode: rely on LangGraph checkpoint memory for prior context.
+      return [new HumanMessage(body.message)];
+    }
+
+    if (!body.useClientHistory) {
+      return [];
+    }
+
     const history =
       body.messages
         ?.filter(
@@ -75,12 +93,7 @@ export class HotelServiceController {
         )
         .map((message) => this.inputToMessage(message)) ?? [];
 
-    const latest =
-      body.message && body.message.trim().length > 0
-        ? [new HumanMessage(body.message)]
-        : [];
-
-    return [...history, ...latest];
+    return history;
   }
 
   private inputToMessage(message: ChatMessageInput): BaseMessage {
@@ -110,22 +123,29 @@ export class HotelServiceController {
     return { role: "user", content: this.messageToText(message) };
   }
 
-  private extractHotels(messages: BaseMessage[]): Hotel[] | null {
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      const message = messages[i];
-      if (!(message instanceof ToolMessage)) continue;
-
-      const content = this.messageToText(message);
-      try {
-        const parsed = JSON.parse(content) as unknown;
-        if (Array.isArray(parsed)) {
-          return parsed as Hotel[];
+  private parseAssistantPayload(content: string): AssistantPayload | null {
+    try {
+      const parsed = JSON.parse(content) as unknown;
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "message" in parsed &&
+        "hotels" in parsed
+      ) {
+        const candidate = parsed as {
+          message?: unknown;
+          hotels?: unknown;
+        };
+        if (typeof candidate.message === "string" && Array.isArray(candidate.hotels)) {
+          return {
+            message: candidate.message,
+            hotels: candidate.hotels as Hotel[],
+          };
         }
-      } catch {
-        return null;
       }
+    } catch {
+      return null;
     }
-
     return null;
   }
 }

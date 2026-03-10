@@ -1,12 +1,50 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
-/******/ 	var __webpack_modules__ = ({
+/******/ 	var __webpack_modules__ = ([
+/* 0 */,
+/* 1 */
+/***/ ((module) => {
 
-/***/ "./apps/api-gateway/src/app.controller.ts"
-/*!************************************************!*\
-  !*** ./apps/api-gateway/src/app.controller.ts ***!
-  \************************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+module.exports = require("@nestjs/core");
+
+/***/ }),
+/* 2 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.AppModule = void 0;
+const common_1 = __webpack_require__(3);
+const app_controller_1 = __webpack_require__(4);
+const app_service_1 = __webpack_require__(8);
+const http_clients_module_1 = __webpack_require__(9);
+let AppModule = class AppModule {
+};
+exports.AppModule = AppModule;
+exports.AppModule = AppModule = __decorate([
+    (0, common_1.Module)({
+        imports: [http_clients_module_1.HttpClientsModule],
+        controllers: [app_controller_1.AppController],
+        providers: [app_service_1.AppService],
+    })
+], AppModule);
+
+
+/***/ }),
+/* 3 */
+/***/ ((module) => {
+
+module.exports = require("@nestjs/common");
+
+/***/ }),
+/* 4 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
@@ -24,10 +62,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var _a, _b;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppController = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const http_clients_consts_1 = __webpack_require__(/*! ./http-clients/http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
-const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
-const rxjs_1 = __webpack_require__(/*! rxjs */ "rxjs");
+const common_1 = __webpack_require__(3);
+const http_clients_consts_1 = __webpack_require__(5);
+const axios_1 = __webpack_require__(6);
+const rxjs_1 = __webpack_require__(7);
 let AppController = class AppController {
     usersHttp;
     constructor(usersHttp) {
@@ -72,46 +110,32 @@ exports.AppController = AppController = __decorate([
 ], AppController);
 
 
-/***/ },
-
-/***/ "./apps/api-gateway/src/app.module.ts"
-/*!********************************************!*\
-  !*** ./apps/api-gateway/src/app.module.ts ***!
-  \********************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+/***/ }),
+/* 5 */
+/***/ ((__unused_webpack_module, exports) => {
 
 
-var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.AppModule = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const app_controller_1 = __webpack_require__(/*! ./app.controller */ "./apps/api-gateway/src/app.controller.ts");
-const app_service_1 = __webpack_require__(/*! ./app.service */ "./apps/api-gateway/src/app.service.ts");
-const http_clients_module_1 = __webpack_require__(/*! ./http-clients/http-clients.module */ "./apps/api-gateway/src/http-clients/http-clients.module.ts");
-let AppModule = class AppModule {
-};
-exports.AppModule = AppModule;
-exports.AppModule = AppModule = __decorate([
-    (0, common_1.Module)({
-        imports: [http_clients_module_1.HttpClientsModule],
-        controllers: [app_controller_1.AppController],
-        providers: [app_service_1.AppService],
-    })
-], AppModule);
+exports.PAYMENTS_HTTP = exports.AUTH_HTTP = void 0;
+exports.AUTH_HTTP = "AUTH_HTTP";
+exports.PAYMENTS_HTTP = "PAYMENTS_HTTP";
 
 
-/***/ },
+/***/ }),
+/* 6 */
+/***/ ((module) => {
 
-/***/ "./apps/api-gateway/src/app.service.ts"
-/*!*********************************************!*\
-  !*** ./apps/api-gateway/src/app.service.ts ***!
-  \*********************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+module.exports = require("@nestjs/axios");
+
+/***/ }),
+/* 7 */
+/***/ ((module) => {
+
+module.exports = require("rxjs");
+
+/***/ }),
+/* 8 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
@@ -129,10 +153,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppService = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const http_clients_consts_1 = __webpack_require__(/*! ./http-clients/http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
-const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
-const rxjs_1 = __webpack_require__(/*! rxjs */ "rxjs");
+const common_1 = __webpack_require__(3);
+const http_clients_consts_1 = __webpack_require__(5);
+const axios_1 = __webpack_require__(6);
+const rxjs_1 = __webpack_require__(7);
 let AppService = class AppService {
     usersHttp;
     constructor(usersHttp) {
@@ -151,28 +175,9 @@ exports.AppService = AppService = __decorate([
 ], AppService);
 
 
-/***/ },
-
-/***/ "./apps/api-gateway/src/http-clients/http-clients.consts.ts"
-/*!******************************************************************!*\
-  !*** ./apps/api-gateway/src/http-clients/http-clients.consts.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, exports) {
-
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.PAYMENTS_HTTP = exports.AUTH_HTTP = void 0;
-exports.AUTH_HTTP = "AUTH_HTTP";
-exports.PAYMENTS_HTTP = "PAYMENTS_HTTP";
-
-
-/***/ },
-
-/***/ "./apps/api-gateway/src/http-clients/http-clients.module.ts"
-/*!******************************************************************!*\
-  !*** ./apps/api-gateway/src/http-clients/http-clients.module.ts ***!
-  \******************************************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+/***/ }),
+/* 9 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
@@ -183,8 +188,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.HttpClientsModule = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const http_clients_provider_1 = __webpack_require__(/*! ./http-clients.provider */ "./apps/api-gateway/src/http-clients/http-clients.provider.ts");
+const common_1 = __webpack_require__(3);
+const http_clients_provider_1 = __webpack_require__(10);
 let HttpClientsModule = class HttpClientsModule {
 };
 exports.HttpClientsModule = HttpClientsModule;
@@ -196,13 +201,9 @@ exports.HttpClientsModule = HttpClientsModule = __decorate([
 ], HttpClientsModule);
 
 
-/***/ },
-
-/***/ "./apps/api-gateway/src/http-clients/http-clients.provider.ts"
-/*!********************************************************************!*\
-  !*** ./apps/api-gateway/src/http-clients/http-clients.provider.ts ***!
-  \********************************************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
+/***/ }),
+/* 10 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
 var __importDefault = (this && this.__importDefault) || function (mod) {
@@ -210,9 +211,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.httpProviders = void 0;
-const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
-const axios_2 = __importDefault(__webpack_require__(/*! axios */ "axios"));
-const http_clients_consts_1 = __webpack_require__(/*! ./http-clients.consts */ "./apps/api-gateway/src/http-clients/http-clients.consts.ts");
+const axios_1 = __webpack_require__(6);
+const axios_2 = __importDefault(__webpack_require__(11));
+const http_clients_consts_1 = __webpack_require__(5);
 exports.httpProviders = [
     {
         provide: http_clients_consts_1.AUTH_HTTP,
@@ -235,59 +236,14 @@ exports.httpProviders = [
 ];
 
 
-/***/ },
-
-/***/ "@nestjs/axios"
-/*!********************************!*\
-  !*** external "@nestjs/axios" ***!
-  \********************************/
-(module) {
-
-module.exports = require("@nestjs/axios");
-
-/***/ },
-
-/***/ "@nestjs/common"
-/*!*********************************!*\
-  !*** external "@nestjs/common" ***!
-  \*********************************/
-(module) {
-
-module.exports = require("@nestjs/common");
-
-/***/ },
-
-/***/ "@nestjs/core"
-/*!*******************************!*\
-  !*** external "@nestjs/core" ***!
-  \*******************************/
-(module) {
-
-module.exports = require("@nestjs/core");
-
-/***/ },
-
-/***/ "axios"
-/*!************************!*\
-  !*** external "axios" ***!
-  \************************/
-(module) {
+/***/ }),
+/* 11 */
+/***/ ((module) => {
 
 module.exports = require("axios");
 
-/***/ },
-
-/***/ "rxjs"
-/*!***********************!*\
-  !*** external "rxjs" ***!
-  \***********************/
-(module) {
-
-module.exports = require("rxjs");
-
-/***/ }
-
-/******/ 	});
+/***/ })
+/******/ 	]);
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
@@ -298,12 +254,6 @@ module.exports = require("rxjs");
 /******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
-/******/ 		}
-/******/ 		// Check if module exists (development only)
-/******/ 		if (__webpack_modules__[moduleId] === undefined) {
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
-/******/ 			e.code = 'MODULE_NOT_FOUND';
-/******/ 			throw e;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
 /******/ 		var module = __webpack_module_cache__[moduleId] = {
@@ -324,13 +274,10 @@ var __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
 (() => {
 var exports = __webpack_exports__;
-/*!**************************************!*\
-  !*** ./apps/api-gateway/src/main.ts ***!
-  \**************************************/
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-const core_1 = __webpack_require__(/*! @nestjs/core */ "@nestjs/core");
-const app_module_1 = __webpack_require__(/*! ./app.module */ "./apps/api-gateway/src/app.module.ts");
+const core_1 = __webpack_require__(1);
+const app_module_1 = __webpack_require__(2);
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     await app.listen(process.env.PORT ?? 3000);
